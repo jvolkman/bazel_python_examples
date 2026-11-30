@@ -1,15 +1,15 @@
-# Dependency cycles with rules_pycross 2.2.0
+# Dependency cycles with rules_pycross 2.3.0
 
-This module tests the Apache Airflow lock in [`project/`](../project) (`apache-airflow[apache-tinkerpop]==3.4.0` and `apache-airflow-providers-apache-tinkerpop==1.2.2`) using [rules_pycross](https://github.com/jvolkman/rules_pycross) 2.2.0 and rules_python 2.5.1 (toolchain and `py_test`), on Bazel 9.3.2 and Python 3.14. See [`cycles/README.md`](../README.md) for the scenario overview.
+This module tests the Apache Airflow lock in [`project/`](../project) (`apache-airflow[apache-tinkerpop]==3.4.0` and `apache-airflow-providers-apache-tinkerpop==1.2.2`) using [rules_pycross](https://github.com/jvolkman/rules_pycross) 2.3.0 and rules_python 2.5.1 (toolchain and `py_test`), on Bazel 9.3.2 and Python 3.14. See [`cycles/README.md`](../README.md) for the scenario overview.
 
 ## Setup
 
-rules_pycross finds strongly connected components (SCCs) in `uv.lock` automatically. Instead of collapsing the whole SCC into one `py_library`, it emits a `_raw_<pkg>` target per member (with non-cycle dependencies only) and a `pycross_cycle_member_marker_deps` wrapper that evaluates reachability from each entry member against the active Python version and platform markers. You do not need to list cycles in `MODULE.bazel`.
+rules_pycross finds strongly connected components (SCCs) in `uv.lock` automatically. Instead of collapsing the whole SCC into one `py_library`, it emits a `:_raw` target in each member's spoke repo (with non-cycle dependencies only) and a `pycross_cycle_member_marker_deps` wrapper that evaluates reachability from each entry member against the active Python version and platform markers. You do not need to list cycles in `MODULE.bazel`.
 
 [`MODULE.bazel`](MODULE.bazel):
 
 ```starlark
-bazel_dep(name = "rules_pycross", version = "2.2.0")
+bazel_dep(name = "rules_pycross", version = "2.3.0")
 bazel_dep(name = "rules_python", version = "2.5.1")
 
 python = use_extension("@rules_python//python/extensions:python.bzl", "python")

@@ -1,6 +1,6 @@
 module(name = "workspaces_rules_pycross")
 
-bazel_dep(name = "rules_pycross", version = "2.2.0")
+bazel_dep(name = "rules_pycross", version = "2.3.0")
 bazel_dep(name = "rules_python", version = "2.5.1")
 
 python = use_extension("@rules_python//python/extensions:python.bzl", "python")
@@ -31,7 +31,7 @@ uv.repo(
 # Test-only views onto the same workspace. Each requests one member's
 # conflicting `test` group, so rules_pycross selects its variant automatically
 # with no `flags` or `config_settings` needed on test targets. All three repos
-# share one backing package repo, so variant-independent packages are fetched
+# share per-package spoke repos, so variant-independent packages are fetched
 # and installed once.
 uv.repo(
     name = "pypi_test_a",

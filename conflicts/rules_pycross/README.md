@@ -1,8 +1,8 @@
-# Conflicts: rules_pycross 2.2.0
+# Conflicts: rules_pycross 2.3.0
 
 uv `conflicts` between the `cpu` and `cu132` extras of the shared
 [`project/`](../project) (one `uv.lock`, two torch builds), with
-[rules_pycross](https://github.com/jvolkman/rules_pycross) 2.2.0 and
+[rules_pycross](https://github.com/jvolkman/rules_pycross) 2.3.0 and
 rules_python 2.5.1 (toolchain, `py_test`, and `config_settings` transition), Bazel 9.3.2, Python 3.14.
 
 ## Setup
@@ -19,7 +19,7 @@ configurations.
 [`MODULE.bazel`](MODULE.bazel) (trimmed):
 
 ```starlark
-bazel_dep(name = "rules_pycross", version = "2.2.0")
+bazel_dep(name = "rules_pycross", version = "2.3.0")
 bazel_dep(name = "rules_python", version = "2.5.1")
 
 python = use_extension("@rules_python//python/extensions:python.bzl", "python")
@@ -79,7 +79,7 @@ The CPU test gets the full torch closure, including the edges that uv gates on c
 (`jinja2 -> markupsafe`, `sympy -> mpmath`, plus `filelock`, `fsspec`, `networkx`, and
 `typing-extensions`). The CUDA test also gets the `nvidia-*`/`cuda-*` wheels, and importing the
 CUDA torch build works on a machine without a GPU. `bazel aquery` across both tests shows
-`numpy@2.5.5` installing once (`_reset_numpy@2.5.5`) under both configurations.
+`numpy` 2.5.5 installing once (`@torch__pkg_numpy//:_reset_2.5.5`) under both configurations.
 
 ## What happened with the naive approach
 

@@ -1,8 +1,8 @@
-# Workspaces: rules_pycross 2.2.0
+# Workspaces: rules_pycross 2.3.0
 
 The uv workspace in [`project/`](../project) (root `monorepo` with a `dev` group, members
 `libs/common`, `apps/app-a`, `apps/app-b`, and conflicting per-member `test` groups that need
-pytest 7 and pytest 8+), with [rules_pycross](https://github.com/jvolkman/rules_pycross) 2.2.0 and
+pytest 7 and pytest 8+), with [rules_pycross](https://github.com/jvolkman/rules_pycross) 2.3.0 and
 rules_python 2.5.1 (toolchain and `py_library`/`py_test`), Bazel 9.3.2, Python 3.14.
 
 ## Setup
@@ -21,7 +21,7 @@ requests only one item of the conflict set, rules_pycross selects its variant au
 [`MODULE.bazel`](MODULE.bazel) (trimmed):
 
 ```starlark
-bazel_dep(name = "rules_pycross", version = "2.2.0")
+bazel_dep(name = "rules_pycross", version = "2.3.0")
 bazel_dep(name = "rules_python", version = "2.5.1")
 
 python = use_extension("@rules_python//python/extensions:python.bzl", "python")
@@ -86,7 +86,7 @@ rules_pycross has no pytest rule of its own, so the tests are plain `py_test` ta
 `project/tools/pytest_main.py`. Everything comes from the shared `project/` (via the `project`
 symlink), with no BUILD files added there.
 
-All three repos are views onto one backing package repo (`@mono__pkgs`). Variant-independent
+All three repos share per-package spoke repos (`@mono__pkg_*`, coordinated by `@mono__state`). Variant-independent
 packages (`requests`, `pydantic`, `attrs`, and pytest's shared dependencies like `pluggy`,
 `packaging`, and `iniconfig`) reset the variant flags and install once across all three repo
 configurations.

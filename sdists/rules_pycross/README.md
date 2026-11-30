@@ -1,7 +1,7 @@
-# Building C-extension sdists with rules_pycross 2.2.0
+# Building C-extension sdists with rules_pycross 2.3.0
 
 This module builds the two sdist-only C extensions in [`project/`](../project) (`crcmod==1.7` and
-`datrie==0.8.3`) using [rules_pycross](https://github.com/jvolkman/rules_pycross) 2.2.0 and
+`datrie==0.8.3`) using [rules_pycross](https://github.com/jvolkman/rules_pycross) 2.3.0 and
 rules_python 2.5.1 (toolchain and `py_test`), on Bazel 9.3.2 and Python 3.14. See
 [`sdists/README.md`](../README.md) for the scenario overview.
 
@@ -25,7 +25,7 @@ backends in either of two ways:
 [`MODULE.bazel`](MODULE.bazel) (trimmed):
 
 ```starlark
-bazel_dep(name = "rules_pycross", version = "2.2.0")
+bazel_dep(name = "rules_pycross", version = "2.3.0")
 bazel_dep(name = "rules_python", version = "2.5.1")
 
 python = use_extension("@rules_python//python/extensions:python.bzl", "python")
@@ -72,17 +72,21 @@ bazel build //naive:sdist_test   # reproduces missing build-tools error
 | Command | Target | Status | Observed |
 | --- | --- | --- | --- |
 | `bazel test //...` | `//:sdist_test` | pass | Both `crcmod._crcfunext` and `datrie` compiled as `.so` extensions via Bazel's CC toolchain and repaired (`manylinux1_x86_64` / `manylinux2014_x86_64`) |
-| `bazel build //naive:sdist_test` | `//naive:sdist_test` | build error | `build._exceptions.BuildBackendException: Backend 'setuptools.build_meta:__legacy__' is not available.` |
+| `bazel build //naive:sdist_test` | `//naive:sdist_test` | build error | `Cannot build crcmod-1.7.tar.gz / datrie-0.8.3.tar.gz from source: Missing required build-system packages: ...` |
 
 ## What happened with the naive approach
 
 Without `build_tools_repo` (reproduced by [`naive/BUILD.bazel`](naive/BUILD.bazel)), rules_pycross
 looks for `setuptools`, `wheel`, and `cython` in the auto-generated `pypi_naive__build` repo,
 which only contains packages from `project/uv.lock`. Because `project/uv.lock` has only `crcmod`
-and `datrie`, the sandboxed PEP 517 build action fails cleanly without reaching out to PyPI:
+and `datrie`, `setuptools_build` rejects both sdist builds cleanly without reaching out to PyPI:
 
 ```text
-build._exceptions.BuildBackendException: Backend 'setuptools.build_meta:__legacy__' is not available.
+Cannot build crcmod-1.7.tar.gz from source:
+Missing required build-system packages: setuptools. These are listed in build-system.requires but are not present in build_deps or tool_deps. Make sure they are included in your lockfile or configured via build_tools_repo.
+
+Cannot build datrie-0.8.3.tar.gz from source:
+Missing required build-system packages: cython, setuptools, wheel. These are listed in build-system.requires but are not present in build_deps or tool_deps. Make sure they are included in your lockfile or configured via build_tools_repo.
 ```
 
 ## Friction / limitations
