@@ -7,7 +7,8 @@ overview.
 
 ## Setup
 
-rules_py builds sdists with C extensions in a sandboxed action with Bazel's C/C++ toolchain.
+rules_py builds sdists with C extensions in a sandboxed action with the C/C++ toolchain Bazel
+resolves.
 `uv.override_package(cc_deps = [...])` passes the `CcInfo` of Bazel targets to that build: their
 headers and include paths become compile flags, and their static archives are linked into the
 extension.
@@ -92,6 +93,10 @@ src/connection.c:1491:10: error: call to undeclared function 'sqlite3_enable_loa
 
 ## Friction and limitations
 
+- This module registers no C/C++ toolchain, so Bazel uses the one rules_cc autoconfigures from the
+  host: Xcode `clang` on macOS, and `gcc` with `/usr/bin/ld` on Linux. SQLite comes from
+  `@sqlite3`, but the compiler, linker, and C runtime are the host's unless the module registers a
+  hermetic toolchain.
 - `cc_deps` adds include paths and archives but cannot remove the `libraries` an sdist's
   `setup.py` hardcodes. A package that links `-l<name>` for the same library needs a patch.
 - `cc_deps` works only with the setuptools build backend.
