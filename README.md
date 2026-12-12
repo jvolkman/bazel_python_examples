@@ -21,6 +21,7 @@ All modules use Bazel 9.3.2 and Python 3.14 on Linux x86_64. Using Python 3.14 a
 | `wheel_selection/` | Multi-tag Linux wheel selection (`bcrypt==5.0.0` and `cbor2==6.3.0`) across default glibc, glibc `2.17`/`2.34`, and Alpine/musl `1.2`/`1.1` | [wheel_selection/README.md](wheel_selection/README.md) |
 | `first_party_cycles/` | One `py_library` per file for first-party code with `TYPE_CHECKING` and deferred-import cycles (rules_py only) | [first_party_cycles/README.md](first_party_cycles/README.md) |
 | `precompile_pyc/` | Precompiled `__pycache__` bytecode in runfiles and image layers (rules_py only) | [precompile_pyc/README.md](precompile_pyc/README.md) |
+| `native_cc_deps/` | Building an sdist C extension (`pysqlite3==0.6.2`) against a Bazel `cc_library` (SQLite from the BCR) (rules_py only) | [native_cc_deps/README.md](native_cc_deps/README.md) |
 
 Each scenario directory contains a shared `project/` directory (plain `pyproject.toml`, `uv.lock`, and Python sources with no Bazel files) alongside three standalone Bazel modules: `rules_python/`, `rules_pycross/`, and `rules_py/`. Each module symlinks `project` to `../project` and includes its own README covering the setup, test output, naive failure, and tradeoffs. The rules_py-only scenarios contain just a `rules_py/` module, which uses rules_py from `main` through `git_override`.
 
