@@ -1,0 +1,11 @@
+--- a/setup.py
++++ b/setup.py
+@@ -14,8 +14,6 @@
+ if os.path.exists('sqlite3.c') and os.path.exists('sqlite3.h'):
+     sources.append('sqlite3.c')
+     include_dirs.append('.')
+-else:
+-    libraries = ['sqlite3']
+ 
+ extensions = [
+     Extension(

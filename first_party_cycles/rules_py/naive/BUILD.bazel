@@ -1,0 +1,66 @@
+load("@rules_py//py:defs.bzl", "py_library", "py_test")
+
+py_library(
+    name = "shop",
+    srcs = ["project/src/shop/__init__.py"],
+    imports = ["project/src"],
+    tags = ["manual"],
+)
+
+py_library(
+    name = "catalog",
+    srcs = ["project/src/shop/catalog.py"],
+    tags = ["manual"],
+    deps = [":shop"],
+)
+
+py_library(
+    name = "customers",
+    srcs = ["project/src/shop/customers.py"],
+    tags = ["manual"],
+    deps = [
+        ":orders",
+        ":shop",
+    ],
+)
+
+py_library(
+    name = "orders",
+    srcs = ["project/src/shop/orders.py"],
+    tags = ["manual"],
+    deps = [
+        ":catalog",
+        ":customers",
+        ":invoices",
+        ":pricing",
+    ],
+)
+
+py_library(
+    name = "pricing",
+    srcs = ["project/src/shop/pricing.py"],
+    tags = ["manual"],
+    deps = [":catalog"],
+)
+
+py_library(
+    name = "invoices",
+    srcs = ["project/src/shop/invoices.py"],
+    tags = ["manual"],
+    deps = [
+        ":orders",
+        ":pricing",
+    ],
+)
+
+py_test(
+    name = "shop_test",
+    srcs = ["project/tests/test_shop.py"],
+    main = "project/tests/test_shop.py",
+    tags = ["manual"],
+    deps = [
+        ":catalog",
+        ":customers",
+        ":orders",
+    ],
+)

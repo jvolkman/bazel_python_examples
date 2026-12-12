@@ -1,0 +1,11 @@
+load("@rules_py//py:defs.bzl", "py_test")
+
+exports_files(["pysqlite3_cc_deps.patch"])
+
+py_test(
+    name = "sqlite_test",
+    srcs = ["project/src/check_sqlite.py"],
+    args = ["3.54.1"],
+    main = "project/src/check_sqlite.py",
+    deps = ["@pypi//pysqlite3"],
+)

@@ -1,0 +1,61 @@
+load("@rules_py//py:defs.bzl", "py_binary", "py_image_layer", "py_library", "py_test")
+
+py_library(
+    name = "greeter",
+    srcs = [
+        "project/src/greeter/__init__.py",
+        "project/src/greeter/messages.py",
+    ],
+    imports = ["project/src"],
+)
+
+filegroup(
+    name = "greeter_pyc",
+    srcs = [":greeter"],
+    output_group = "pyc",
+)
+
+py_test(
+    name = "pyc_output_group_test",
+    srcs = ["project/src/check_pyc_output_group.py"],
+    args = ["$(rootpaths :greeter_pyc)"],
+    data = [":greeter_pyc"],
+    main = "project/src/check_pyc_output_group.py",
+)
+
+py_test(
+    name = "pycache_test",
+    srcs = ["project/src/check_pycache.py"],
+    main = "project/src/check_pycache.py",
+    precompile = "pycache",
+    deps = [":greeter"],
+)
+
+py_binary(
+    name = "app",
+    srcs = ["project/src/app.py"],
+    main = "project/src/app.py",
+    precompile = "pycache",
+    deps = [":greeter"],
+)
+
+py_image_layer(
+    name = "app_layers",
+    binaries = [":app"],
+)
+
+py_test(
+    name = "image_layer_test",
+    srcs = ["project/src/check_image_layer.py"],
+    args = ["$(rootpaths :app_layers)"],
+    data = [":app_layers"],
+    main = "project/src/check_image_layer.py",
+)
+
+py_test(
+    name = "naive_pycache_test",
+    srcs = ["project/src/check_pycache.py"],
+    main = "project/src/check_pycache.py",
+    tags = ["manual"],
+    deps = [":greeter"],
+)
