@@ -1,0 +1,94 @@
+load("@rules_py//py:defs.bzl", "py_library", "py_pytest_test")
+
+py_library(
+    name = "core",
+    srcs = ["project/src/core/__init__.py"],
+    imports = ["project/src"],
+)
+
+filegroup(
+    name = "templates",
+    srcs = ["project/src/core/rendering/templates.json"],
+)
+
+py_library(
+    name = "template",
+    srcs = [
+        "project/src/core/rendering/__init__.py",
+        "project/src/core/rendering/template.py",
+    ],
+    data = [":templates"],
+    deps = [":core"],
+)
+
+py_library(
+    name = "greetings",
+    srcs = ["project/src/core/greetings.py"],
+    lazy_deps = [":template"],
+    deps = [":core"],
+)
+
+py_library(
+    name = "apps",
+    srcs = [
+        "project/src/core/apps/__init__.py",
+        "project/src/core/apps/billing.py",
+        "project/src/core/apps/reports.py",
+    ],
+    deps = [":core"],
+)
+
+py_library(
+    name = "settings",
+    srcs = ["project/src/core/settings.py"],
+    lazy_deps = [
+        ":apps",
+        "@pypi//whitenoise",
+    ],
+    deps = [":core"],
+)
+
+py_library(
+    name = "registry",
+    srcs = ["project/src/core/registry.py"],
+    deps = [":settings"],
+)
+
+py_library(
+    name = "fixtures",
+    testonly = True,
+    srcs = [
+        "project/src/core/testing/__init__.py",
+        "project/src/core/testing/fixtures.py",
+    ],
+    deps = [
+        ":core",
+        "@pypi//pytest",
+    ],
+)
+
+py_library(
+    name = "test_support",
+    testonly = True,
+    srcs = [
+        "project/src/core/tests/__init__.py",
+        "project/src/core/tests/helpers.py",
+    ],
+    deps = [":core"],
+)
+
+py_pytest_test(
+    name = "core_test",
+    srcs = [
+        "project/src/core/tests/test_greetings.py",
+        "project/src/core/tests/test_registry.py",
+    ],
+    data = ["project/src/core/tests/conftest.py"],
+    deps = [
+        ":fixtures",
+        ":greetings",
+        ":registry",
+        ":test_support",
+        "@pypi//pytest",
+    ],
+)
