@@ -1,0 +1,12 @@
+load("@rules_python//python:defs.bzl", "py_test")
+
+# Naive approach: build pysqlite3 from source without native_deps, so the
+# compiler has no sqlite3.h in the sandbox (or picks up the host's SQLite).
+py_test(
+    name = "sqlite_test",
+    srcs = ["//:project/src/check_sqlite.py"],
+    args = ["3.54.1"],
+    main = "//:project/src/check_sqlite.py",
+    tags = ["manual"],
+    deps = ["@pypi_naive//pysqlite3"],
+)

@@ -1,0 +1,46 @@
+load("@rules_python//python:defs.bzl", "py_library", "py_test")
+
+py_library(
+    name = "shop",
+    srcs = ["project/src/shop/__init__.py"],
+    imports = ["project/src"],
+)
+
+py_library(
+    name = "catalog",
+    srcs = ["project/src/shop/catalog.py"],
+    deps = [":shop"],
+)
+
+py_library(
+    name = "pricing",
+    srcs = ["project/src/shop/pricing.py"],
+    deps = [":catalog"],
+)
+
+# rules_python py_library targets form a strict Bazel DAG, so files that participate
+# in a cycle (customers <-> orders <-> invoices) are grouped into one py_library
+# while acyclic modules (catalog, pricing) remain per-file targets.
+py_library(
+    name = "orders_cycle",
+    srcs = [
+        "project/src/shop/customers.py",
+        "project/src/shop/invoices.py",
+        "project/src/shop/orders.py",
+    ],
+    deps = [
+        ":catalog",
+        ":pricing",
+        ":shop",
+    ],
+)
+
+py_test(
+    name = "shop_test",
+    srcs = ["project/tests/test_shop.py"],
+    main = "project/tests/test_shop.py",
+    deps = [
+        ":catalog",
+        ":orders_cycle",
+    ],
+)
