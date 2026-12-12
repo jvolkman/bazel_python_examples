@@ -1,0 +1,14 @@
+module(name = "precompile_pyc_rules_py")
+
+bazel_dep(name = "rules_py", version = "0.0.0")
+git_override(
+    module_name = "rules_py",
+    commit = "a8f8c47a19920b5285883e7fc5c1785d7a32dccd",
+    remote = "https://github.com/aspect-build/rules_py.git",
+)
+
+interpreters = use_extension("@rules_py//py:extensions.bzl", "python_interpreters")
+interpreters.toolchain(python_version = "3.14")
+use_repo(interpreters, "python_interpreters")
+
+register_toolchains("@python_interpreters//:all")
