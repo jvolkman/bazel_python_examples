@@ -116,9 +116,10 @@ src/blob.h:4:10: fatal error: sqlite3.h: No such file or directory
   rejects the wheel as incompatible with the target environment until either
   `pycross.configure_toolchains(glibc_version = "2.34")` is configured (as above) or a hermetic
   C/C++ toolchain targeting glibc ≤ 2.28 is registered.
-- **`[tool.uv] no-binary-package` is not read.** rules_pycross only reads `uv.lock` (which still
-  records PyPI wheels for `pysqlite3`), so forcing an sdist build requires `build_mode = "always"`
-  on `uv.package`.
+- **`[tool.uv] no-binary-package` is not read.** rules_pycross reads `pyproject.toml` for workspace
+  metadata such as `default-groups`, but does not currently honor `[tool.uv] no-binary-package`
+  (while `uv.lock` still records PyPI wheels for `pysqlite3`), so forcing an sdist build requires
+  `build_mode = "always"` on `uv.package`.
 - **Requires locking build backends.** `setuptools` and `wheel` must be locked in a separate
   `build_tools_repo` (as shown here) or a `[dependency-groups]` group in the main lockfile.
 - **`@sqlite3` compile options.** As in the `rules_py` module, `SQLITE_ENABLE_*` defines in
