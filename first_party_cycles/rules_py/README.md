@@ -75,7 +75,7 @@ bazel test --@rules_py//py:experimental_indexed_imports=true //...
 | `bazel build --@rules_py//py:type_check //...` | all | pass | `ty` checks `catalog`, `pricing`, `invoices`, and the test; `customers` and `orders` are skipped |
 | `bazel test --@rules_py//py:experimental_indexed_imports=true //...` | `//:shop_test` | pass | Same result with indexed imports |
 
-All three commands pass on macOS arm64 and on Linux aarch64 (Debian).
+All three commands pass on Linux x86_64, macOS arm64, and Linux aarch64 (Debian).
 
 ## What happens with the naive approach
 

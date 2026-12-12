@@ -1,0 +1,19 @@
+[project]
+name = "native-app"
+version = "0.1.0"
+requires-python = ">=3.12,<3.15"
+dependencies = [
+    "build",
+    "pysqlite3==0.6.2",
+    "setuptools>=69",
+    "wheel",
+]
+
+[tool.uv]
+package = false
+no-binary-package = ["pysqlite3"]
+
+[[tool.uv.index]]
+name = "pypi"
+url = "https://pypi.org/simple"
+default = true

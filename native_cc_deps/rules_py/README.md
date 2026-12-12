@@ -26,8 +26,8 @@ uv = use_extension("@rules_py//uv:extensions.bzl", "uv")
 uv.declare_hub(hub_name = "pypi")
 uv.project(
     hub_name = "pypi",
-    lock = "//:project/uv.lock",
-    pyproject = "//:project/pyproject.toml",
+    lock = "//bazel_project:uv.lock",
+    pyproject = "//bazel_project:pyproject.toml",
 )
 uv.override_package(
     name = "pysqlite3",
@@ -37,8 +37,11 @@ uv.override_package(
 use_repo(uv, "pypi")
 ```
 
-As in [`sdists/`](../../sdists/rules_py/README.md), the build frontend and backend (`build`,
-`setuptools`, and `wheel`) are locked in `[project].dependencies` of the same `uv.lock`.
+As in [`sdists/`](../../sdists/rules_py/README.md), rules_py requires the build frontend and
+backend (`build`, `setuptools`, and `wheel`) to be locked in the same `uv.lock`, so
+[`bazel_project/pyproject.toml`](bazel_project/pyproject.toml) copies `project/pyproject.toml`,
+adds those build dependencies, and relocks [`bazel_project/uv.lock`](bazel_project/uv.lock) while
+leaving [`project/`](../project) runtime-only.
 
 [`BUILD.bazel`](BUILD.bazel):
 
@@ -58,6 +61,7 @@ Run: `bazel test //...`
 
 | Command | Platform | Target | Status | Observed |
 | --- | --- | --- | --- | --- |
+| `bazel test //...` | Linux x86_64 | `//:sqlite_test` | pass | `pysqlite3 _sqlite3.cpython-314-x86_64-linux-gnu.so linked SQLite 3.54.1` |
 | `bazel test //...` | Linux aarch64 (Debian, no SQLite headers or library installed) | `//:sqlite_test` | pass | `pysqlite3 _sqlite3.cpython-314-aarch64-linux-gnu.so linked SQLite 3.54.1` |
 | `bazel test //...` | macOS arm64 | `//:sqlite_test` | pass | `pysqlite3 _sqlite3.cpython-314-darwin.so linked SQLite 3.54.1` |
 

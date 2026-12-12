@@ -64,7 +64,7 @@ Run: `bazel test //...`
 | `bazel test //...` | `//:pycache_test` | pass | `loaded greeter.messages from greeter/__pycache__/messages.cpython-314.pyc` |
 | `bazel test //...` | `//:image_layer_test` | pass | `app.runfiles/_main/project/src/greeter/__pycache__/messages.cpython-314.pyc` in `app_layers_default.tar.gz` |
 
-All three tests pass on macOS arm64 and on Linux aarch64 (Debian).
+All three tests pass on Linux x86_64, macOS arm64, and Linux aarch64 (Debian).
 
 ## What happens with the naive approach
 
