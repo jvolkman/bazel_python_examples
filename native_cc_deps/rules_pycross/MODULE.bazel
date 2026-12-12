@@ -1,0 +1,72 @@
+module(name = "native_cc_deps_rules_pycross")
+
+bazel_dep(name = "rules_pycross", version = "2.3.0")
+bazel_dep(name = "rules_python", version = "2.5.1")
+bazel_dep(name = "sqlite3", version = "3.54.1")
+
+python = use_extension("@rules_python//python/extensions:python.bzl", "python")
+python.toolchain(
+    is_default = True,
+    python_version = "3.14",
+)
+
+# Host gcc (without a hermetic sysroot) links sqlite3.c against GLIBC_2.34
+# symbols, which repairwheel checks against rules_pycross's target glibc_version
+# (default 2.28).
+pycross = use_extension("@rules_pycross//pycross/extensions:pycross.bzl", "pycross")
+pycross.configure_toolchains(glibc_version = "2.34")
+
+uv = use_extension("@rules_pycross//pycross/extensions:uv.bzl", "uv")
+
+# Separate build-tools lock (setuptools, wheel) so the shared project lock
+# stays runtime-only.
+uv.workspace(
+    name = "build_tools",
+    lock_file = "//build_tools:uv.lock",
+)
+uv.repo(
+    name = "build_tools",
+    workspace = "build_tools",
+)
+
+# Working setup: build pysqlite3 from source against @sqlite3.
+uv.workspace(
+    name = "pypi",
+    lock_file = "//:project/uv.lock",
+)
+uv.repo(
+    name = "pypi",
+    workspace = "pypi",
+)
+uv.package(
+    name = "pysqlite3",
+    build_mode = "always",
+    build_tools_repo = "build_tools",
+    workspace = "pypi",
+)
+
+setuptools = use_extension("@rules_pycross//pycross/backends:setuptools.bzl", "setuptools")
+setuptools.override(
+    name = "pysqlite3",
+    native_deps = ["@sqlite3"],
+    workspace = "pypi",
+)
+
+# Naive setup (for //naive:sqlite_test, tagged manual): build pysqlite3 from
+# source without native_deps, so sqlite3.h is missing from the sandbox.
+uv.workspace(
+    name = "pypi_naive",
+    lock_file = "//:project/uv.lock",
+)
+uv.repo(
+    name = "pypi_naive",
+    workspace = "pypi_naive",
+)
+uv.package(
+    name = "pysqlite3",
+    build_mode = "always",
+    build_tools_repo = "build_tools",
+    workspace = "pypi_naive",
+)
+
+use_repo(uv, "build_tools", "pypi", "pypi_naive")

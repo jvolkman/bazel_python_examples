@@ -1,0 +1,10 @@
+module(name = "precompile_pyc_rules_python")
+
+bazel_dep(name = "rules_pkg", version = "1.4.0")
+bazel_dep(name = "rules_python", version = "2.5.1")
+
+python = use_extension("@rules_python//python/extensions:python.bzl", "python")
+python.toolchain(
+    is_default = True,
+    python_version = "3.14",
+)

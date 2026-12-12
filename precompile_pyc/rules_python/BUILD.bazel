@@ -1,0 +1,63 @@
+load("@rules_pkg//pkg:tar.bzl", "pkg_tar")
+load("@rules_python//python:defs.bzl", "py_binary", "py_library", "py_test")
+load(":pyc_files.bzl", "pyc_files")
+
+py_library(
+    name = "greeter",
+    srcs = [
+        "project/src/greeter/__init__.py",
+        "project/src/greeter/messages.py",
+    ],
+    imports = ["project/src"],
+)
+
+pyc_files(
+    name = "greeter_pyc",
+    deps = [":greeter"],
+)
+
+py_test(
+    name = "pyc_output_group_test",
+    srcs = ["project/src/check_pyc_output_group.py"],
+    args = ["$(rootpaths :greeter_pyc)"],
+    data = [":greeter_pyc"],
+    main = "project/src/check_pyc_output_group.py",
+)
+
+py_test(
+    name = "pycache_test",
+    srcs = ["project/src/check_pycache.py"],
+    main = "project/src/check_pycache.py",
+    pyc_collection = "include_pyc",
+    deps = [":greeter"],
+)
+
+py_binary(
+    name = "app",
+    srcs = ["project/src/app.py"],
+    main = "project/src/app.py",
+    pyc_collection = "include_pyc",
+    deps = [":greeter"],
+)
+
+pkg_tar(
+    name = "app_layer",
+    srcs = [":app"],
+    include_runfiles = True,
+)
+
+py_test(
+    name = "image_layer_test",
+    srcs = ["project/src/check_image_layer.py"],
+    args = ["$(rootpaths :app_layer)"],
+    data = [":app_layer"],
+    main = "project/src/check_image_layer.py",
+)
+
+py_test(
+    name = "naive_pycache_test",
+    srcs = ["project/src/check_pycache.py"],
+    main = "project/src/check_pycache.py",
+    tags = ["manual"],
+    deps = [":greeter"],
+)
