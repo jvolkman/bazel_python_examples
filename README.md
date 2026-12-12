@@ -6,9 +6,9 @@ Side-by-side examples of how three Bazel Python rulesets handle real-world Pytho
 | --- | --- | --- |
 | [rules_python](https://github.com/bazel-contrib/rules_python) | 2.5.1 | its own `py_library` / `py_test` |
 | [rules_pycross](https://github.com/jvolkman/rules_pycross) | 2.3.0 | rules_python's `py_library` / `py_test` |
-| [rules_py](https://github.com/aspect-build/rules_py) | 2.0.0-alpha.11 (BCR module `rules_py`; `main` commit `a8f8c47` for rules_py-only scenarios) | its own `py_library` / `py_test` / `py_pytest_test` |
+| [rules_py](https://github.com/aspect-build/rules_py) | 2.0.0-alpha.11 (BCR module `rules_py`; `main` commit `a8f8c47` where noted) | its own `py_library` / `py_test` / `py_pytest_test` |
 
-All modules use Bazel 9.3.2 and Python 3.14 and are verified on Linux x86_64 (the rules_py-only scenarios were also run on macOS arm64 and Linux aarch64). Using Python 3.14 also ensures that Airflow's `python_full_version < '3.14'` cycle edge in `cycles/` is inactive.
+All modules use Bazel 9.3.2 and Python 3.14 on Linux x86_64. Using Python 3.14 also ensures that Airflow's `python_full_version < '3.14'` cycle edge in `cycles/` is inactive.
 
 ## Scenarios
 
@@ -20,17 +20,17 @@ All modules use Bazel 9.3.2 and Python 3.14 and are verified on Linux x86_64 (th
 | `workspaces/` | A uv workspace with a root `dev` group and conflicting per-member `test` groups (`pytest` 7 vs 9) | [workspaces/README.md](workspaces/README.md) |
 | `cycles/` | Apache Airflow 3.4.0, which has an 8-package base cycle plus a 9th marker-gated `apache-tinkerpop` provider | [cycles/README.md](cycles/README.md) |
 | `sdists/` | Building two sdist-only C extensions (`crcmod==1.7` legacy `setup.py` and `datrie==0.8.3` PEP 517 Cython + `build_clib`) from a shared lock | [sdists/README.md](sdists/README.md) |
-| `native_cc_deps/` | Building an sdist C extension (`pysqlite3==0.6.2`) against a Bazel `cc_library` (SQLite from the BCR) (rules_py only) | [native_cc_deps/README.md](native_cc_deps/README.md) |
+| `native_cc_deps/` | Building an sdist C extension (`pysqlite3==0.6.2`) against a Bazel `cc_library` (SQLite from the BCR) | [native_cc_deps/README.md](native_cc_deps/README.md) |
 | `wheel_selection/` | Multi-tag Linux wheel selection (`bcrypt==5.0.0` and `cbor2==6.3.0`) across default glibc, glibc `2.17`/`2.34`, and Alpine/musl `1.2`/`1.1` | [wheel_selection/README.md](wheel_selection/README.md) |
 
 ### First-party rules & runtime (`py_*`)
 
 | Scenario | What it tests | Overview |
 | --- | --- | --- |
-| `first_party_cycles/` | One `py_library` per file for first-party code with `TYPE_CHECKING` and deferred-import cycles (rules_py only) | [first_party_cycles/README.md](first_party_cycles/README.md) |
-| `precompile_pyc/` | Precompiled `__pycache__` bytecode in runfiles and image layers (rules_py only) | [precompile_pyc/README.md](precompile_pyc/README.md) |
+| `first_party_cycles/` | One `py_library` per file for first-party code with `TYPE_CHECKING` and deferred-import cycles | [first_party_cycles/README.md](first_party_cycles/README.md) |
+| `precompile_pyc/` | Precompiled `__pycache__` bytecode in runfiles and image layers | [precompile_pyc/README.md](precompile_pyc/README.md) |
 
-Each scenario directory contains a shared `project/` directory (plain `pyproject.toml`, `uv.lock`, and Python sources with no Bazel files) alongside three standalone Bazel modules: `rules_python/`, `rules_pycross/`, and `rules_py/`. Each module symlinks `project` to `../project` and includes its own README covering the setup, test output, naive failure, and tradeoffs. The rules_py-only scenarios contain just a `rules_py/` module, which uses rules_py from `main` through `git_override`.
+Each scenario directory contains a shared `project/` directory (plain `pyproject.toml`, `uv.lock`, and Python sources with no Bazel files) alongside standalone Bazel modules for the applicable rulesets (`rules_python/`, `rules_pycross/`, and/or `rules_py/`). Each module symlinks `project` to `../project` and includes its own README covering the setup, test output, naive failure, and tradeoffs.
 
 Run any module with:
 
